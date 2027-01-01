@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدرسة عبري للتعليم الأساسي - منصة المسابقات</title>
+<title>مدرسة عبري للتعليم الأساسي - قم للعلا</title>
 <style>
 *{box-sizing:border-box}body{font-family:Tahoma,Arial;margin:0;color:#0b4d2e;
 background:linear-gradient(160deg,#e8f7ee,#fffdf4 45%,#e8f7ee)}
 header{text-align:center;padding:28px 14px 8px}
-.logo{width:112px;height:112px;margin:auto;border:3px solid #c99700;border-radius:50%;
+.logo{width:140px;height:140px;margin:auto;border:3px solid #c99700;border-radius:50%;
 background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-font-size:38px;box-shadow:0 4px 16px #0002}
-.logo b{font-size:21px}.logo small{font-size:10px;color:#777}
+font-size:34px;box-shadow:0 4px 16px #0002;padding:8px}
+.logo b{font-size:19px;line-height:1.3}.logo small{font-size:11px;color:#777}
 h1{font-size:31px;margin:16px 0 10px}
 .badge{display:inline-block;background:linear-gradient(90deg,#f7df8b,#fff3c4);
-border:1px solid #c99700;border-radius:14px;padding:9px 26px;font-size:21px;font-weight:bold}
+border:1px solid #c99700;border-radius:14px;padding:9px 34px;font-size:24px;font-weight:bold}
 .sub{color:#555}.teacherName{font-weight:bold;color:#9a7600}
 main{max-width:760px;margin:auto;padding:14px}
 .card{background:#fff;border-radius:24px;padding:20px;margin:16px 0;
@@ -27,6 +27,7 @@ display:flex;align-items:center;justify-content:center;font-size:29px}
 label{font-weight:bold;display:block;margin-top:12px}
 input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd8d0;
 border-radius:13px;font-size:16px;background:#fff}
+textarea{line-height:1.9}
 button{width:100%;padding:15px;margin:10px 0;border:0;border-radius:14px;
 font-size:19px;font-weight:bold;cursor:pointer;color:#fff;
 background:linear-gradient(90deg,#087f45,#0bbf6e);box-shadow:0 4px 12px #0b9b5744}
@@ -40,14 +41,19 @@ footer{background:linear-gradient(90deg,#064e2b,#0b9b57);color:#fff;
 text-align:center;padding:24px 10px;margin-top:20px;border-radius:28px 28px 0 0}
 footer span{color:#f7df8b}.hidden{display:none}
 #timer{font-size:23px;font-weight:bold;color:#b3261e;text-align:center}
-.q label{font-weight:normal}
+.q label{font-weight:normal;display:flex;align-items:center;gap:10px;
+margin:10px 0;padding:12px;border:1px solid #e1ece4;border-radius:13px;cursor:pointer}
+.q input[type=radio]{width:22px;height:22px;margin:0;padding:0;flex:0 0 auto;accent-color:#0b9b57}
+.passage{background:#fffdf4;border:2px solid #e3b505;border-radius:18px;
+padding:18px;margin:14px 0;line-height:2.1;font-size:18px;text-align:justify;white-space:pre-line}
+.passage h3{margin:0 0 8px;color:#9a7600;text-align:center}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">📖<b>عبري</b><small>للتعليم الأساسي</small></div>
+<div class="logo">📖<b>مدرسة عبري</b><small>للتعليم الأساسي</small></div>
 <h1>مدرسة عبري للتعليم الأساسي</h1>
-<div class="badge">🏆 منصة المسابقات</div>
+<div class="badge">🏆 قم للعلا</div>
 <p class="sub">مسابقات مدرسية تفاعلية، أظهر مهاراتك وتألق في التعلم</p>
 <p class="teacherName">إعداد الأستاذة هناء اليعقوبية</p>
 </header>
@@ -81,6 +87,8 @@ footer span{color:#f7df8b}.hidden{display:none}
 <input id="qTitle" placeholder="عنوان المسابقة">
 <input id="qTime" type="number" placeholder="الوقت بالدقائق">
 <textarea id="qClasses" placeholder="الصفوف والشعب، كل واحد بسطر. مثال: 5/1"></textarea>
+<label>فقرة القراءة</label>
+<textarea id="qPassage" rows="12" placeholder="الصقي هنا فقرة القراءة، تقريباً ٣٠٠ كلمة، والطلبة بيجاوبوا عن الأسئلة منها"></textarea>
 <button onclick="saveSettings()">حفظ الإعدادات</button></div>
 
 <div class="card goldCard"><h2>إضافة سؤال</h2>
@@ -105,17 +113,19 @@ footer span{color:#f7df8b}.hidden{display:none}
 </section>
 
 <section id="quiz" class="hidden"><div class="card">
-<div id="timer"></div><h2 id="quizTitle"></h2><div id="questions"></div>
+<div id="timer"></div><h2 id="quizTitle"></h2>
+<div id="passageBox" class="passage hidden"><h3>📖 اقرأ الفقرة التالية ثم أجب عن الأسئلة</h3><div id="passageText"></div></div>
+<div id="questions"></div>
 <button onclick="submitQuiz()">تسليم الإجابات</button></div></section>
 
 <section id="done" class="hidden"><div class="card" id="doneText"></div></section>
 </main>
 
 <footer>📖<br><b>مدرسة عبري للتعليم الأساسي</b><br>
-<span>نحو تعلم أمتع وتفوق أفضل</span><br>إعداد الأستاذة هناء اليعقوبية</footer>
+<span>قم للعلا، نحو تعلم أمتع وتفوق أفضل</span><br>إعداد الأستاذة هناء اليعقوبية</footer>
 
 <script>
-let quiz=JSON.parse(localStorage.getItem('quiz')||'{"title":"","time":20,"classes":[],"questions":[]}');
+let quiz=JSON.parse(localStorage.getItem('quiz')||'{"title":"","time":20,"classes":[],"passage":"","questions":[]}');
 let attempts=JSON.parse(localStorage.getItem('attempts')||'[]');
 let student={},seconds=0,timerInt;const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('quiz',JSON.stringify(quiz));
@@ -125,11 +135,13 @@ renderClasses();
 function login(){if($('u').value.trim()==='Hana'&&$('p').value==='Hana_27790'){
 $('home').classList.add('hidden');$('teacher').classList.remove('hidden');
 $('qTitle').value=quiz.title;$('qTime').value=quiz.time;
-$('qClasses').value=quiz.classes.join('\n');renderQuestions();renderResults();
+$('qClasses').value=quiz.classes.join('\n');$('qPassage').value=quiz.passage||'';
+renderQuestions();renderResults();
 }else alert('اسم المستخدم أو كلمة المرور غير صحيحة')}
 function saveSettings(){quiz.title=$('qTitle').value;quiz.time=+$('qTime').value||20;
 quiz.classes=$('qClasses').value.split('\n').map(x=>x.trim()).filter(Boolean);
-save();alert('تم حفظ الإعدادات')}
+quiz.passage=$('qPassage').value.trim();
+save();alert('تم حفظ الإعدادات والفقرة')}
 function changeType(){let t=$('type').value;
 $('mcqBox').classList.toggle('hidden',t!=='mcq');
 $('tfBox').classList.toggle('hidden',t!=='tf');
@@ -150,9 +162,10 @@ if(!quiz.questions.length)return alert('المسابقة غير جاهزة بع�
 if(attempts.some(a=>a.name===name&&a.cls===cls))return alert('لقد شاركت من قبل، لك محاولة واحدة فقط');
 student={name,cls};$('home').classList.add('hidden');$('quiz').classList.remove('hidden');
 $('quizTitle').textContent=quiz.title;
+if(quiz.passage){$('passageBox').classList.remove('hidden');$('passageText').textContent=quiz.passage}
 $('questions').innerHTML=quiz.questions.map((q,i)=>{let input='';
-if(q.type==='mcq')input=q.options.map(o=>`<label><input type="radio" name="a${i}" value="${o}"> ${o}</label>`).join('');
-if(q.type==='tf')input=['صح','خطأ'].map(o=>`<label><input type="radio" name="a${i}" value="${o}"> ${o}</label>`).join('');
+if(q.type==='mcq')input=q.options.map(o=>`<label><input type="radio" name="a${i}" value="${o}"><span>${o}</span></label>`).join('');
+if(q.type==='tf')input=['صح','خطأ'].map(o=>`<label><input type="radio" name="a${i}" value="${o}"><span>${o}</span></label>`).join('');
 if(q.type==='fill')input=`<input id="a${i}" placeholder="اكتب الإجابة">`;
 if(q.type==='essay')input=`<textarea id="a${i}" placeholder="اكتب إجابتك"></textarea>`;
 return `<div class="card q"><b>${i+1}. ${q.text}</b> (${q.points} درجة)${input}</div>`}).join('');
