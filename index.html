@@ -3,49 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدرسة عبري للتعليم الأساسي</title>
+<title>مدرسة عبري للتعليم الأساسي - منصة المسابقات</title>
 <style>
-body{font-family:Tahoma,Arial;background:#f3f7f4;margin:0;color:#173b2a}
-header{background:#0b6b3a;color:#fff;text-align:center;padding:25px 10px}
-header h1{margin:0;font-size:26px}header p{color:#f2c94c;margin:6px}
-main{max-width:760px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0001}
-input,select,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
-button{background:#0b6b3a;color:#fff;border:0;padding:13px 20px;border-radius:10px;font-size:16px;cursor:pointer;width:100%;margin:6px 0}
-.gold{background:#c99700}.gray{background:#666}.red{background:#b3261e}
-.hidden{display:none}label{display:block;padding:8px}
-#timer{font-size:22px;font-weight:bold;color:#b3261e;text-align:center}
+*{box-sizing:border-box}body{font-family:Tahoma,Arial;margin:0;color:#0b4d2e;
+background:linear-gradient(160deg,#e8f7ee,#fffdf4 45%,#e8f7ee)}
+header{text-align:center;padding:28px 14px 8px}
+.logo{width:112px;height:112px;margin:auto;border:3px solid #c99700;border-radius:50%;
+background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+font-size:38px;box-shadow:0 4px 16px #0002}
+.logo b{font-size:21px}.logo small{font-size:10px;color:#777}
+h1{font-size:31px;margin:16px 0 10px}
+.badge{display:inline-block;background:linear-gradient(90deg,#f7df8b,#fff3c4);
+border:1px solid #c99700;border-radius:14px;padding:9px 26px;font-size:21px;font-weight:bold}
+.sub{color:#555}.teacherName{font-weight:bold;color:#9a7600}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:24px;padding:20px;margin:16px 0;
+box-shadow:0 5px 22px #0b6b3a22;border-top:7px solid #0b9b57}
+.card.goldCard{border-top-color:#e3b505}
+.card h2{margin:0;font-size:25px}.card p{color:#666;margin:5px 0 14px}
+.icon{float:left;width:58px;height:58px;border-radius:50%;background:#0b9b57;
+display:flex;align-items:center;justify-content:center;font-size:29px}
+.goldCard .icon{background:linear-gradient(145deg,#f2c94c,#c99700)}
+label{font-weight:bold;display:block;margin-top:12px}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd8d0;
+border-radius:13px;font-size:16px;background:#fff}
+button{width:100%;padding:15px;margin:10px 0;border:0;border-radius:14px;
+font-size:19px;font-weight:bold;cursor:pointer;color:#fff;
+background:linear-gradient(90deg,#087f45,#0bbf6e);box-shadow:0 4px 12px #0b9b5744}
+button.gold{background:#fff;color:#0b4d2e;border:2px solid #e3b505;box-shadow:none}
+button.gray{background:#666}button.red{background:#b3261e;font-size:15px;padding:9px}
+.center{text-align:center;color:#087f45}
+.features{display:flex;justify-content:space-around;background:#eaf7ef;
+border-radius:18px;padding:15px 5px;text-align:center;font-weight:bold}
+.features small{display:block;color:#666;font-weight:normal}
+footer{background:linear-gradient(90deg,#064e2b,#0b9b57);color:#fff;
+text-align:center;padding:24px 10px;margin-top:20px;border-radius:28px 28px 0 0}
+footer span{color:#f7df8b}.hidden{display:none}
+#timer{font-size:23px;font-weight:bold;color:#b3261e;text-align:center}
+.q label{font-weight:normal}
 </style>
 </head>
 <body>
-<header><h1>مدرسة عبري للتعليم الأساسي</h1><p>منصة المسابقات</p></header>
+<header>
+<div class="logo">📖<b>عبري</b><small>للتعليم الأساسي</small></div>
+<h1>مدرسة عبري للتعليم الأساسي</h1>
+<div class="badge">🏆 منصة المسابقات</div>
+<p class="sub">مسابقات مدرسية تفاعلية، أظهر مهاراتك وتألق في التعلم</p>
+<p class="teacherName">إعداد الأستاذة هناء اليعقوبية</p>
+</header>
+
 <main>
-
 <section id="home">
-<div class="card"><h2>دخول الطالب</h2>
-<input id="sName" placeholder="اسم الطالب الثلاثي">
-<select id="sClass"></select>
-<button onclick="startQuiz()">ابدأ المسابقة</button></div>
+<div class="card"><div class="icon">🎓</div>
+<h2>دخول الطالب</h2><p>سجل اسمك وابدأ رحلة المنافسة</p>
+<label>اسم الطالب</label><input id="sName" placeholder="أدخل اسمك الكامل">
+<label>الصف</label><select id="sClass"></select>
+<button onclick="startQuiz()">▶ ابدأ المسابقة</button>
+<div class="center">بالتوفيق يا بطل! المسابقة بانتظارك</div></div>
 
-<div class="card"><h2>دخول الأستاذة</h2>
-<input id="u" placeholder="اسم المستخدم">
-<input id="p" type="password" placeholder="كلمة المرور">
-<button class="gold" onclick="login()">دخول الأستاذة</button></div>
+<div class="card goldCard"><div class="icon">👩‍🏫</div>
+<h2>دخول الأستاذة</h2><p>لإضافة وإدارة أسئلة المسابقة</p>
+<label>اسم المستخدم</label><input id="u" placeholder="أدخل اسم المستخدم">
+<label>كلمة السر</label><input id="p" type="password" placeholder="أدخل كلمة السر">
+<button class="gold" onclick="login()">إضافة الأسئلة ＋</button>
+<div class="center">هذه المنطقة مخصصة للأستاذة فقط</div></div>
+
+<div class="features">
+<div>🏆 مسابقات ممتعة<small>أسئلة متنوعة</small></div>
+<div>⏱ وقت محدد<small>تحدي حقيقي</small></div>
+<div>📊 نتائج فورية<small>تشجيع مستمر</small></div>
+</div>
 </section>
 
 <section id="teacher" class="hidden">
-<div class="card"><h2>إعدادات المسابقة</h2>
+<div class="card"><h2>مرحباً الأستاذة هناء اليعقوبية</h2>
+<p>إعدادات المسابقة</p>
 <input id="qTitle" placeholder="عنوان المسابقة">
 <input id="qTime" type="number" placeholder="الوقت بالدقائق">
 <textarea id="qClasses" placeholder="الصفوف والشعب، كل واحد بسطر. مثال: 5/1"></textarea>
 <button onclick="saveSettings()">حفظ الإعدادات</button></div>
 
-<div class="card"><h2>إضافة سؤال</h2>
+<div class="card goldCard"><h2>إضافة سؤال</h2>
 <select id="type" onchange="changeType()">
-<option value="mcq">اختيار من متعدد</option>
-<option value="tf">صح وخطأ</option>
-<option value="fill">أكمل الفراغ</option>
-<option value="essay">سؤال مقالي</option></select>
+<option value="mcq">اختيار من متعدد</option><option value="tf">صح وخطأ</option>
+<option value="fill">أكمل الفراغ</option><option value="essay">سؤال مقالي</option></select>
 <textarea id="qText" placeholder="نص السؤال"></textarea>
 <input id="points" type="number" value="1" placeholder="الدرجة">
 <div id="mcqBox">
@@ -55,51 +96,44 @@ button{background:#0b6b3a;color:#fff;border:0;padding:13px 20px;border-radius:10
 <option value="1">الإجابة الصحيحة: الخيار الثاني</option>
 <option value="2">الإجابة الصحيحة: الخيار الثالث</option>
 <option value="3">الإجابة الصحيحة: الخيار الرابع</option></select></div>
-<div id="tfBox" class="hidden"><select id="correctTf">
-<option>صح</option><option>خطأ</option></select></div>
-<div id="fillBox" class="hidden">
-<textarea id="answers" placeholder="الإجابات المقبولة، كل إجابة بسطر"></textarea></div>
-<button onclick="addQuestion()">إضافة السؤال</button>
-<div id="qList"></div></div>
+<div id="tfBox" class="hidden"><select id="correctTf"><option>صح</option><option>خطأ</option></select></div>
+<div id="fillBox" class="hidden"><textarea id="answers" placeholder="الإجابات المقبولة، كل إجابة بسطر"></textarea></div>
+<button onclick="addQuestion()">إضافة السؤال</button><div id="qList"></div></div>
 
 <div class="card"><h2>نتائج الطلاب وتصحيح المقالي</h2><div id="results"></div></div>
 <button class="gray" onclick="location.reload()">تسجيل الخروج</button>
 </section>
 
-<section id="quiz" class="hidden">
-<div class="card"><div id="timer"></div><h2 id="quizTitle"></h2><div id="questions"></div>
-<button onclick="submitQuiz()">تسليم الإجابات</button></div>
-</section>
+<section id="quiz" class="hidden"><div class="card">
+<div id="timer"></div><h2 id="quizTitle"></h2><div id="questions"></div>
+<button onclick="submitQuiz()">تسليم الإجابات</button></div></section>
 
 <section id="done" class="hidden"><div class="card" id="doneText"></div></section>
 </main>
 
+<footer>📖<br><b>مدرسة عبري للتعليم الأساسي</b><br>
+<span>نحو تعلم أمتع وتفوق أفضل</span><br>إعداد الأستاذة هناء اليعقوبية</footer>
+
 <script>
 let quiz=JSON.parse(localStorage.getItem('quiz')||'{"title":"","time":20,"classes":[],"questions":[]}');
 let attempts=JSON.parse(localStorage.getItem('attempts')||'[]');
-let student={},seconds=0,timerInt;
-const $=id=>document.getElementById(id);
+let student={},seconds=0,timerInt;const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('quiz',JSON.stringify(quiz));
 localStorage.setItem('attempts',JSON.stringify(attempts));renderClasses()}
-function renderClasses(){$('sClass').innerHTML=quiz.classes.map(c=>`<option>${c}</option>`).join('')||'<option>لا توجد صفوف بعد</option>'}
+function renderClasses(){$('sClass').innerHTML=quiz.classes.map(c=>`<option>${c}</option>`).join('')||'<option>اختر الصف</option>'}
 renderClasses();
-
-function login(){
-if($('u').value.trim()==='Hana'&&$('p').value==='Hana_27790'){
+function login(){if($('u').value.trim()==='Hana'&&$('p').value==='Hana_27790'){
 $('home').classList.add('hidden');$('teacher').classList.remove('hidden');
 $('qTitle').value=quiz.title;$('qTime').value=quiz.time;
 $('qClasses').value=quiz.classes.join('\n');renderQuestions();renderResults();
 }else alert('اسم المستخدم أو كلمة المرور غير صحيحة')}
-
 function saveSettings(){quiz.title=$('qTitle').value;quiz.time=+$('qTime').value||20;
 quiz.classes=$('qClasses').value.split('\n').map(x=>x.trim()).filter(Boolean);
 save();alert('تم حفظ الإعدادات')}
-
 function changeType(){let t=$('type').value;
 $('mcqBox').classList.toggle('hidden',t!=='mcq');
 $('tfBox').classList.toggle('hidden',t!=='tf');
 $('fillBox').classList.toggle('hidden',t!=='fill')}
-
 function addQuestion(){let t=$('type').value,q={type:t,text:$('qText').value.trim(),points:+$('points').value||1};
 if(!q.text)return alert('اكتبي السؤال');
 if(t==='mcq'){q.options=[...document.querySelectorAll('.opt')].map(x=>x.value.trim()).filter(Boolean);
@@ -107,44 +141,37 @@ q.answer=q.options[+$('correctOpt').value]}
 if(t==='tf')q.answer=$('correctTf').value;
 if(t==='fill')q.answers=$('answers').value.split('\n').map(x=>x.trim()).filter(Boolean);
 quiz.questions.push(q);save();renderQuestions();$('qText').value='';alert('تمت إضافة السؤال')}
-
 function renderQuestions(){$('qList').innerHTML=quiz.questions.map((q,i)=>
-`<p>${i+1}. ${q.text} (${q.points} درجة) <button class="red" onclick="delQ(${i})">حذف</button></p>`).join('')}
+`<p>${i+1}. ${q.text} (${q.points} درجة)<button class="red" onclick="delQ(${i})">حذف</button></p>`).join('')}
 function delQ(i){quiz.questions.splice(i,1);save();renderQuestions()}
-
 function startQuiz(){let name=$('sName').value.trim(),cls=$('sClass').value;
 if(!name)return alert('اكتب اسمك');
 if(!quiz.questions.length)return alert('المسابقة غير جاهزة بعد');
 if(attempts.some(a=>a.name===name&&a.cls===cls))return alert('لقد شاركت من قبل، لك محاولة واحدة فقط');
 student={name,cls};$('home').classList.add('hidden');$('quiz').classList.remove('hidden');
 $('quizTitle').textContent=quiz.title;
-$('questions').innerHTML=quiz.questions.map((q,i)=>{
-let input='';
+$('questions').innerHTML=quiz.questions.map((q,i)=>{let input='';
 if(q.type==='mcq')input=q.options.map(o=>`<label><input type="radio" name="a${i}" value="${o}"> ${o}</label>`).join('');
 if(q.type==='tf')input=['صح','خطأ'].map(o=>`<label><input type="radio" name="a${i}" value="${o}"> ${o}</label>`).join('');
 if(q.type==='fill')input=`<input id="a${i}" placeholder="اكتب الإجابة">`;
 if(q.type==='essay')input=`<textarea id="a${i}" placeholder="اكتب إجابتك"></textarea>`;
-return `<div class="card"><b>${i+1}. ${q.text}</b> (${q.points} درجة)${input}</div>`}).join('');
+return `<div class="card q"><b>${i+1}. ${q.text}</b> (${q.points} درجة)${input}</div>`}).join('');
 seconds=quiz.time*60;timerInt=setInterval(()=>{seconds--;
 $('timer').textContent='الوقت المتبقي: '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 if(seconds<=0)submitQuiz()},1000)}
-
-function norm(s){return (s||'').trim().toLowerCase().replace(/[ة]/g,'ه').replace(/[ى]/g,'ي').replace(/[إأآ]/g,'ا')}
+function norm(s){return (s||'').trim().toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[إأآ]/g,'ا')}
 function submitQuiz(){clearInterval(timerInt);let score=0,total=0,answers=[];
 quiz.questions.forEach((q,i)=>{total+=q.points;let ans='';
 if(q.type==='mcq'||q.type==='tf'){let r=document.querySelector(`input[name=a${i}]:checked`);ans=r?r.value:''}
-else ans=$('a'+i).value;
-let mark=null;
+else ans=$('a'+i).value;let mark=null;
 if(q.type==='mcq'||q.type==='tf')mark=ans===q.answer?q.points:0;
 if(q.type==='fill')mark=q.answers.some(a=>norm(a)===norm(ans))?q.points:0;
-if(mark!==null)score+=mark;
-answers.push({ans,mark})});
+if(mark!==null)score+=mark;answers.push({ans,mark})});
 attempts.push({...student,score,total,answers});save();
 $('quiz').classList.add('hidden');$('done').classList.remove('hidden');
 $('doneText').innerHTML=`<h2>تم التسليم يا ${student.name}</h2>
 <p>درجتك في الأسئلة المصححة تلقائياً: ${score} من ${total}</p>
-<p>إذا فيه سؤال مقالي، درجته النهائية تظهر بعد تصحيح الأستاذة.</p>`}
-
+<p>إذا فيه سؤال مقالي، درجته النهائية تظهر بعد تصحيح الأستاذة هناء اليعقوبية.</p>`}
 function renderResults(){$('results').innerHTML=attempts.map((a,ai)=>{
 let essays=a.answers.map((ans,qi)=>quiz.questions[qi]?.type==='essay'?
 `<p><b>${quiz.questions[qi].text}</b><br>إجابة الطالب: ${ans.ans||'بدون إجابة'}<br>
