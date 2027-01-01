@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدرسة عبري للتعليم الأساسي</title>
+<style>
+body{font-family:Tahoma,Arial;background:#f3f7f4;margin:0;color:#173b2a}
+header{background:#0b6b3a;color:#fff;text-align:center;padding:25px 10px}
+header h1{margin:0;font-size:26px}header p{color:#f2c94c;margin:6px}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #0001}
+input,select,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{background:#0b6b3a;color:#fff;border:0;padding:13px 20px;border-radius:10px;font-size:16px;cursor:pointer;width:100%;margin:6px 0}
+.gold{background:#c99700}.gray{background:#666}.red{background:#b3261e}
+.hidden{display:none}label{display:block;padding:8px}
+#timer{font-size:22px;font-weight:bold;color:#b3261e;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>مدرسة عبري للتعليم الأساسي</h1><p>منصة المسابقات</p></header>
+<main>
+
+<section id="home">
+<div class="card"><h2>دخول الطالب</h2>
+<input id="sName" placeholder="اسم الطالب الثلاثي">
+<select id="sClass"></select>
+<button onclick="startQuiz()">ابدأ المسابقة</button></div>
+
+<div class="card"><h2>دخول الأستاذة</h2>
+<input id="u" placeholder="اسم المستخدم">
+<input id="p" type="password" placeholder="كلمة المرور">
+<button class="gold" onclick="login()">دخول الأستاذة</button></div>
+</section>
+
+<section id="teacher" class="hidden">
+<div class="card"><h2>إعدادات المسابقة</h2>
+<input id="qTitle" placeholder="عنوان المسابقة">
+<input id="qTime" type="number" placeholder="الوقت بالدقائق">
+<textarea id="qClasses" placeholder="الصفوف والشعب، كل واحد بسطر. مثال: 5/1"></textarea>
+<button onclick="saveSettings()">حفظ الإعدادات</button></div>
+
+<div class="card"><h2>إضافة سؤال</h2>
+<select id="type" onchange="changeType()">
+<option value="mcq">اختيار من متعدد</option>
+<option value="tf">صح وخطأ</option>
+<option value="fill">أكمل الفراغ</option>
+<option value="essay">سؤال مقالي</option></select>
+<textarea id="qText" placeholder="نص السؤال"></textarea>
+<input id="points" type="number" value="1" placeholder="الدرجة">
+<div id="mcqBox">
+<input class="opt" placeholder="الخيار الأول"><input class="opt" placeholder="الخيار الثاني">
+<input class="opt" placeholder="الخيار الثالث"><input class="opt" placeholder="الخيار الرابع">
+<select id="correctOpt"><option value="0">الإجابة الصحيحة: الخيار الأول</option>
+<option value="1">الإجابة الصحيحة: الخيار الثاني</option>
+<option value="2">الإجابة الصحيحة: الخيار الثالث</option>
+<option value="3">الإجابة الصحيحة: الخيار الرابع</option></select></div>
+<div id="tfBox" class="hidden"><select id="correctTf">
+<option>صح</option><option>خطأ</option></select></div>
+<div id="fillBox" class="hidden">
+<textarea id="answers" placeholder="الإجابات المقبولة، كل إجابة بسطر"></textarea></div>
+<button onclick="addQuestion()">إضافة السؤال</button>
+<div id="qList"></div></div>
+
+<div class="card"><h2>نتائج الطلاب وتصحيح المقالي</h2><div id="results"></div></div>
+<button class="gray" onclick="location.reload()">تسجيل الخروج</button>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="card"><div id="timer"></div><h2 id="quizTitle"></h2><div id="questions"></div>
+<button onclick="submitQuiz()">تسليم الإجابات</button></div>
+</section>
+
+<section id="done" class="hidden"><div class="card" id="doneText"></div></section>
+</main>
+
+<script>
+let quiz=JSON.parse(localStorage.getItem('quiz')||'{"title":"","time":20,"classes":[],"questions":[]}');
+let attempts=JSON.parse(localStorage.getItem('attempts')||'[]');
+let student={},seconds=0,timerInt;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('quiz',JSON.stringify(quiz));
+localStorage.setItem('attempts',JSON.stringify(attempts));renderClasses()}
+function renderClasses(){$('sClass').innerHTML=quiz.classes.map(c=>`<option>${c}</option>`).join('')||'<option>لا توجد صفوف بعد</option>'}
+renderClasses();
+
+function login(){
+if($('u').value.trim()==='Hana'&&$('p').value==='Hana_27790'){
+$('home').classList.add('hidden');$('teacher').classList.remove('hidden');
+$('qTitle').value=quiz.title;$('qTime').value=quiz.time;
+$('qClasses').value=quiz.classes.join('\n');renderQuestions();renderResults();
+}else alert('اسم المستخدم أو كلمة المرور غير صحيحة')}
+
+function saveSettings(){quiz.title=$('qTitle').value;quiz.time=+$('qTime').value||20;
+quiz.classes=$('qClasses').value.split('\n').map(x=>x.trim()).filter(Boolean);
+save();alert('تم حفظ الإعدادات')}
+
+function changeType(){let t=$('type').value;
+$('mcqBox').classList.toggle('hidden',t!=='mcq');
+$('tfBox').classList.toggle('hidden',t!=='tf');
+$('fillBox').classList.toggle('hidden',t!=='fill')}
+
+function addQuestion(){let t=$('type').value,q={type:t,text:$('qText').value.trim(),points:+$('points').value||1};
+if(!q.text)return alert('اكتبي السؤال');
+if(t==='mcq'){q.options=[...document.querySelectorAll('.opt')].map(x=>x.value.trim()).filter(Boolean);
+q.answer=q.options[+$('correctOpt').value]}
+if(t==='tf')q.answer=$('correctTf').value;
+if(t==='fill')q.answers=$('answers').value.split('\n').map(x=>x.trim()).filter(Boolean);
+quiz.questions.push(q);save();renderQuestions();$('qText').value='';alert('تمت إضافة السؤال')}
+
+function renderQuestions(){$('qList').innerHTML=quiz.questions.map((q,i)=>
+`<p>${i+1}. ${q.text} (${q.points} درجة) <button class="red" onclick="delQ(${i})">حذف</button></p>`).join('')}
+function delQ(i){quiz.questions.splice(i,1);save();renderQuestions()}
+
+function startQuiz(){let name=$('sName').value.trim(),cls=$('sClass').value;
+if(!name)return alert('اكتب اسمك');
+if(!quiz.questions.length)return alert('المسابقة غير جاهزة بعد');
+if(attempts.some(a=>a.name===name&&a.cls===cls))return alert('لقد شاركت من قبل، لك محاولة واحدة فقط');
+student={name,cls};$('home').classList.add('hidden');$('quiz').classList.remove('hidden');
+$('quizTitle').textContent=quiz.title;
+$('questions').innerHTML=quiz.questions.map((q,i)=>{
+let input='';
+if(q.type==='mcq')input=q.options.map(o=>`<label><input type="radio" name="a${i}" value="${o}"> ${o}</label>`).join('');
+if(q.type==='tf')input=['صح','خطأ'].map(o=>`<label><input type="radio" name="a${i}" value="${o}"> ${o}</label>`).join('');
+if(q.type==='fill')input=`<input id="a${i}" placeholder="اكتب الإجابة">`;
+if(q.type==='essay')input=`<textarea id="a${i}" placeholder="اكتب إجابتك"></textarea>`;
+return `<div class="card"><b>${i+1}. ${q.text}</b> (${q.points} درجة)${input}</div>`}).join('');
+seconds=quiz.time*60;timerInt=setInterval(()=>{seconds--;
+$('timer').textContent='الوقت المتبقي: '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+if(seconds<=0)submitQuiz()},1000)}
+
+function norm(s){return (s||'').trim().toLowerCase().replace(/[ة]/g,'ه').replace(/[ى]/g,'ي').replace(/[إأآ]/g,'ا')}
+function submitQuiz(){clearInterval(timerInt);let score=0,total=0,answers=[];
+quiz.questions.forEach((q,i)=>{total+=q.points;let ans='';
+if(q.type==='mcq'||q.type==='tf'){let r=document.querySelector(`input[name=a${i}]:checked`);ans=r?r.value:''}
+else ans=$('a'+i).value;
+let mark=null;
+if(q.type==='mcq'||q.type==='tf')mark=ans===q.answer?q.points:0;
+if(q.type==='fill')mark=q.answers.some(a=>norm(a)===norm(ans))?q.points:0;
+if(mark!==null)score+=mark;
+answers.push({ans,mark})});
+attempts.push({...student,score,total,answers});save();
+$('quiz').classList.add('hidden');$('done').classList.remove('hidden');
+$('doneText').innerHTML=`<h2>تم التسليم يا ${student.name}</h2>
+<p>درجتك في الأسئلة المصححة تلقائياً: ${score} من ${total}</p>
+<p>إذا فيه سؤال مقالي، درجته النهائية تظهر بعد تصحيح الأستاذة.</p>`}
+
+function renderResults(){$('results').innerHTML=attempts.map((a,ai)=>{
+let essays=a.answers.map((ans,qi)=>quiz.questions[qi]?.type==='essay'?
+`<p><b>${quiz.questions[qi].text}</b><br>إجابة الطالب: ${ans.ans||'بدون إجابة'}<br>
+<input type="number" id="m${ai}_${qi}" value="${ans.mark??''}" placeholder="الدرجة من ${quiz.questions[qi].points}">
+<button onclick="gradeEssay(${ai},${qi})">حفظ الدرجة</button></p>`:'').join('');
+let final=a.score+a.answers.reduce((s,x,i)=>s+(quiz.questions[i]?.type==='essay'?(x.mark||0):0),0);
+return `<div class="card"><b>${a.name}</b> - ${a.cls}<br>الدرجة الحالية: ${final} من ${a.total}${essays}</div>`}).join('')||'لا توجد نتائج بعد'}
+function gradeEssay(ai,qi){attempts[ai].answers[qi].mark=+$('m'+ai+'_'+qi).value||0;
+save();renderResults();alert('تم حفظ درجة المقالي')}
+</script>
+</body>
+</html>
