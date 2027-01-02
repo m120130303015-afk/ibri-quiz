@@ -38,6 +38,8 @@ background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 4px 16px #7b3f
 .points{font-size:26px;font-weight:bold;color:#4b1d9e}
 .pathItem{background:#f7f2ff;border:1px solid #e2d4ff;border-radius:14px;
 padding:12px;margin:8px 0;line-height:1.8}
+.doneBox{background:#e9fbeF;border:2px solid #22c55e;border-radius:16px;
+padding:16px;text-align:center;font-size:19px;font-weight:bold;color:#166534;line-height:1.9}
 #timer{font-size:24px;font-weight:bold;color:#5b21b6}
 .progress{height:14px;background:#e9e0ff;border-radius:99px;overflow:hidden;margin:10px 0}
 .progress div{height:100%;background:linear-gradient(90deg,#5b21b6,#a78bfa);width:0;transition:.3s}
@@ -66,25 +68,32 @@ footer span{color:#e9d5ff}
 
 <main>
 <section id="home">
-<div id="profileBox" class="hidden">
-<div class="topbar">
-<div>👩‍🎓 مرحباً بك<br><b id="pName"></b><br><small id="pClass"></small></div>
-<div style="text-align:center">نقاطك ⭐<div class="points" id="pPoints">0</div></div>
-</div>
-<div class="card"><h2>🛤️ مساري وإنجازاتي</h2><div id="pPath"></div>
-<button class="light" onclick="changeStudent()">تغيير الطالب</button></div>
-</div>
-
-<div class="card"><h2>🎓 دخول الطالب</h2><p>سجل اسمك وابدأ رحلة المنافسة</p>
+<div class="card"><h2>🎓 دخول الطالب</h2><p>سجل اسمك وادخل صفحتك</p>
 <label>اسم الطالب</label><input id="sName" placeholder="أدخل اسمك الكامل">
 <label>الصف</label><select id="sClass"></select>
-<button onclick="startQuiz()">▶ ابدأ المسابقة</button>
+<button onclick="enterStudent()">دخول صفحتي 👩‍🎓</button>
 <div class="center">بالتوفيق يا بطل! المسابقة بانتظارك</div></div>
 
 <div class="card"><h2>👩‍🏫 دخول الأستاذة</h2><p>لإضافة وإدارة أسئلة المسابقة</p>
 <label>اسم المستخدم</label><input id="u" placeholder="أدخل اسم المستخدم">
 <label>كلمة السر</label><input id="p" type="password" placeholder="أدخل كلمة السر">
 <button class="light" onclick="login()">إضافة الأسئلة ＋</button></div>
+</section>
+
+<section id="studentPage" class="hidden">
+<div class="topbar">
+<div>👩‍🎓 مرحباً بك<br><b id="pName"></b><br><small id="pClass"></small></div>
+<div style="text-align:center">نقاطك ⭐<div class="points" id="pPoints">0</div></div>
+</div>
+
+<div class="card"><h2>🏆 المسابقة الحالية</h2>
+<p id="curQuiz"></p>
+<div id="alreadyBox" class="doneBox hidden"></div>
+<button id="startBtn" onclick="startQuiz()">▶ ابدأ المسابقة</button>
+<p class="center">تنبيه: لك محاولة واحدة فقط في كل مسابقة</p></div>
+
+<div class="card"><h2>🛤️ مساري وإنجازاتي</h2><div id="pPath"></div></div>
+<button class="gray" onclick="location.reload()">خروج ⎋</button>
 </section>
 
 <section id="teacher" class="hidden">
@@ -148,24 +157,38 @@ footer span{color:#e9d5ff}
 <script>
 let quiz=JSON.parse(localStorage.getItem('quiz')||'{"title":"","time":20,"classes":[],"passage":"","questions":[]}');
 let attempts=JSON.parse(localStorage.getItem('attempts')||'[]');
-let profile=JSON.parse(localStorage.getItem('profile')||'null');
-let student={},seconds=0,timerInt,cur=0,myAnswers=[];
+let profiles=JSON.parse(localStorage.getItem('profiles')||'{}');
+let profile=null,student={},seconds=0,timerInt,cur=0,myAnswers=[];
 const $=id=>document.getElementById(id);
+function key(){return student.name+'|'+student.cls}
 function save(){localStorage.setItem('quiz',JSON.stringify(quiz));
 localStorage.setItem('attempts',JSON.stringify(attempts));
-localStorage.setItem('profile',JSON.stringify(profile));renderClasses();renderProfile()}
+localStorage.setItem('profiles',JSON.stringify(profiles));renderClasses()}
 function renderClasses(){$('sClass').innerHTML=quiz.classes.map(c=>`<option>${c}</option>`).join('')||'<option>اختر الصف</option>'}
-function renderProfile(){if(!profile)return;
-$('profileBox').classList.remove('hidden');
+renderClasses();
+
+function alreadyDone(){return attempts.some(a=>a.name===student.name&&a.cls===student.cls&&a.title===quiz.title)}
+function enterStudent(){let name=$('sName').value.trim(),cls=$('sClass').value;
+if(!name)return alert('اكتب اسمك');
+student={name,cls};
+if(!profiles[key()])profiles[key()]={name,cls,points:0,path:[]};
+profile=profiles[key()];save();
+$('home').classList.add('hidden');$('studentPage').classList.remove('hidden');
+renderStudentPage();window.scrollTo(0,0)}
+function renderStudentPage(){
 $('pName').textContent=profile.name;$('pClass').textContent=profile.cls;
-$('pPoints').textContent=profile.points;$('sName').value=profile.name;
-if(quiz.classes.includes(profile.cls))$('sClass').value=profile.cls;
+$('pPoints').textContent=profile.points;
+$('curQuiz').textContent=quiz.title?quiz.title+' - '+quiz.questions.length+' سؤال - '+quiz.time+' دقيقة'
+:'لا توجد مسابقة حالياً';
+let done=alreadyDone();
+$('startBtn').classList.toggle('hidden',done||!quiz.questions.length);
+$('alreadyBox').classList.toggle('hidden',!done);
+if(done){let a=attempts.find(x=>x.name===student.name&&x.cls===student.cls&&x.title===quiz.title);
+$('alreadyBox').innerHTML='✅ شاركت في هذه المسابقة من قبل<br>نتيجتك: '+a.score+' من '+a.total+
+'<br>لك محاولة واحدة فقط، انتظر المسابقة القادمة يا بطل 🌟'}
 $('pPath').innerHTML=profile.path.length?profile.path.map(x=>
 `<div class="pathItem">🏆 <b>${x.title}</b><br>النتيجة: ${x.score} من ${x.total} &nbsp;|&nbsp; +${x.earned} نقطة ⭐<br><small>${x.date}</small><br>${x.phrase}</div>`).join('')
 :'<p>لسا ما خلصت أي مسابقة، ابدأ أول مسابقة وبيظهر مسارك هنا 🌟</p>'}
-function changeStudent(){if(confirm('بيتم مسح اسم الطالب ونقاطه ومساره من هذا الجهاز، متأكد؟')){
-profile=null;localStorage.removeItem('profile');location.reload()}}
-renderClasses();renderProfile();
 
 function login(){if($('u').value.trim()==='Hana'&&$('p').value==='Hana_27790'){
 $('home').classList.add('hidden');$('teacher').classList.remove('hidden');
@@ -191,19 +214,14 @@ function renderQuestions(){$('qList').innerHTML=quiz.questions.map((q,i)=>
 `<p>${i+1}. ${q.text} (${q.points} درجة)<button class="red" onclick="delQ(${i})">حذف</button></p>`).join('')}
 function delQ(i){quiz.questions.splice(i,1);save();renderQuestions()}
 
-function startQuiz(){let name=$('sName').value.trim(),cls=$('sClass').value;
-if(!name)return alert('اكتب اسمك');
+function startQuiz(){if(alreadyDone())return alert('شاركت في هذه المسابقة من قبل، لك محاولة واحدة فقط');
 if(!quiz.questions.length)return alert('المسابقة غير جاهزة بعد');
-if(!profile||profile.name!==name||profile.cls!==cls)
-profile={name,cls,points:0,path:[]};
-student={name,cls};save();
 cur=0;myAnswers=Array(quiz.questions.length).fill('');
-$('home').classList.add('hidden');$('quiz').classList.remove('hidden');
-$('qStudent').textContent=name;$('qPoints').textContent=profile.points;
+$('studentPage').classList.add('hidden');$('quiz').classList.remove('hidden');
+$('qStudent').textContent=student.name;$('qPoints').textContent=profile.points;
 $('quizTitle').textContent=quiz.title;
 if(quiz.passage){$('passageBox').classList.remove('hidden');$('passageText').textContent=quiz.passage}
-showQ();
-seconds=quiz.time*60;drawTimer();
+showQ();seconds=quiz.time*60;drawTimer();
 timerInt=setInterval(()=>{seconds--;drawTimer();if(seconds<=0)submitQuiz()},1000)}
 function drawTimer(){$('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 function collect(){let q=quiz.questions[cur];
@@ -228,14 +246,14 @@ function norm(s){return (s||'').trim().toLowerCase().replace(/ة/g,'ه').replace
 function phrase(pct){if(pct>=90)return '🌟 مذهل يا بطل! أنت نجم قم للعلا، واصل التألق!';
 if(pct>=75)return '🎉 أحسنت! أداء رائع، قربت من القمة، واصل!';
 if(pct>=50)return '👏 جيد جداً! خطوة بخطوة بتوصل للعلا، لا توقف!';
-return '💪 لا تستسلم يا بطل! كل محاولة تقربك من النجاح، اقرأ وحاول من جديد!'}
+return '💪 لا تستسلم يا بطل! كل محاولة تقربك من النجاح، اقرأ وحاول في المسابقة القادمة!'}
 function submitQuiz(){collect();clearInterval(timerInt);
 let score=0,total=0,answers=[];
 quiz.questions.forEach((q,i)=>{total+=q.points;let ans=myAnswers[i],mark=null;
 if(q.type==='mcq'||q.type==='tf')mark=ans===q.answer?q.points:0;
 if(q.type==='fill')mark=q.answers.some(a=>norm(a)===norm(ans))?q.points:0;
 if(mark!==null)score+=mark;answers.push({ans,mark})});
-attempts.push({...student,score,total,answers});
+attempts.push({...student,title:quiz.title,score,total,answers});
 let earned=score*10,pct=total?score/total*100:0,ph=phrase(pct);
 profile.points+=earned;
 profile.path.unshift({title:quiz.title||'مسابقة قم للعلا',score,total,earned,
@@ -247,14 +265,16 @@ $('doneText').innerHTML=`<div class="encourage">${ph}</div>
 <p class="center">درجتك: <b>${score} من ${total}</b><br>
 كسبت <b>+${earned} نقطة ⭐</b>، وصارت نقاطك <b>${profile.points}</b></p>
 <p class="center">إذا فيه سؤال مقالي، درجته النهائية تظهر بعد تصحيح الأستاذة هناء اليعقوبية.</p>
-<button onclick="location.reload()">العودة للصفحة الرئيسية ومساري 🏠</button>`}
+<button onclick="backToStudent()">العودة لصفحتي ومساري 🛤️</button>`}
+function backToStudent(){$('done').classList.add('hidden');
+$('studentPage').classList.remove('hidden');renderStudentPage();window.scrollTo(0,0)}
 function renderResults(){$('results').innerHTML=attempts.map((a,ai)=>{
 let essays=a.answers.map((ans,qi)=>quiz.questions[qi]?.type==='essay'?
 `<p><b>${quiz.questions[qi].text}</b><br>إجابة الطالب: ${ans.ans||'بدون إجابة'}<br>
 <input type="number" id="m${ai}_${qi}" value="${ans.mark??''}" placeholder="الدرجة من ${quiz.questions[qi].points}">
 <button onclick="gradeEssay(${ai},${qi})">حفظ الدرجة</button></p>`:'').join('');
 let final=a.score+a.answers.reduce((s,x,i)=>s+(quiz.questions[i]?.type==='essay'?(x.mark||0):0),0);
-return `<div class="card"><b>${a.name}</b> - ${a.cls}<br>الدرجة الحالية: ${final} من ${a.total}${essays}</div>`}).join('')||'لا توجد نتائج بعد'}
+return `<div class="card"><b>${a.name}</b> - ${a.cls}<br>${a.title||''}<br>الدرجة الحالية: ${final} من ${a.total}${essays}</div>`}).join('')||'لا توجد نتائج بعد'}
 function gradeEssay(ai,qi){attempts[ai].answers[qi].mark=+$('m'+ai+'_'+qi).value||0;
 save();renderResults();alert('تم حفظ درجة المقالي')}
 </script>
