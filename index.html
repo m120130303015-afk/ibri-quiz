@@ -33,6 +33,7 @@ background:linear-gradient(90deg,#5b21b6,#8b5cf6);box-shadow:0 4px 12px #7b3ff24
 button.light{background:#fff;color:#4b1d9e;border:2px solid #8b5cf6;box-shadow:none}
 button.gray{background:#666}button.red{background:#b3261e;font-size:15px;padding:9px}
 button.green{background:linear-gradient(90deg,#15803d,#22c55e)}
+button.dark{background:#374151}
 .center{text-align:center;color:#5b21b6}.hidden{display:none}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;
 background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 4px 16px #7b3ff222;margin:10px 0}
@@ -73,7 +74,7 @@ footer span{color:#e9d5ff}
 <section id="home">
 <div class="card"><h2>🎓 دخول الطالب</h2><p>سجل اسمك وادخل صفحتك</p>
 <label>اسم الطالب</label><input id="sName" placeholder="أدخل اسمك الكامل">
-<label>الصف</label><select id="sClass"></select>
+<label>الصف والشعبة</label><select id="sClass"></select>
 <button onclick="enterStudent()">دخول صفحتي 👩‍🎓</button>
 <div class="center">بالتوفيق يا بطل! المسابقة بانتظارك</div></div>
 
@@ -93,20 +94,28 @@ footer span{color:#e9d5ff}
 <button id="startBtn" onclick="startQuiz()">▶ ابدأ المسابقة</button>
 <p class="center">تنبيه: لك محاولة واحدة فقط في كل مسابقة</p></div>
 <div class="card"><h2>🛤️ مساري وإنجازاتي</h2><div id="pPath"></div></div>
+<div class="card"><h2>📚 مسابقاتي السابقة</h2>
+<label>اختر مسابقة اجتزتها</label>
+<select id="myCompSelect" onchange="renderMyReview()"></select>
+<div id="myReview"></div></div>
 <button class="gray" onclick="location.reload()">خروج ⎋</button>
 </section>
 
 <section id="teacher" class="hidden">
+<button class="gray" onclick="location.reload()">تسجيل الخروج ⎋</button>
 <div class="card"><h2>مرحباً الأستاذة هناء اليعقوبية</h2>
 <label>اختر المسابقة</label><select id="compSelect" onchange="selectComp()"></select>
-<button class="green" onclick="newComp()">➕ إنشاء مسابقة جديدة</button>
-<button class="light" onclick="makeActive()">⭐ جعل هذه المسابقة هي الحالية للطلاب</button>
+<label>اسم المسابقة الجديدة</label>
+<input id="newCompName" placeholder="اكتبي اسم المسابقة الجديدة هنا">
+<button class="green" onclick="newComp()">➕ إنشاء المسابقة بهذا الاسم</button>
+<button class="light" onclick="makeActive()">⭐ جعل المسابقة المختارة هي الحالية للطلاب</button>
 <p id="activeNote" class="center"></p></div>
 
 <div class="card"><h2>إعدادات المسابقة المختارة</h2>
-<input id="qTitle" placeholder="عنوان المسابقة">
-<input id="qTime" type="number" placeholder="الوقت بالدقائق">
-<textarea id="qClasses" placeholder="الصفوف والشعب، كل واحد بسطر. مثال: 5/1"></textarea>
+<label>اسم المسابقة</label><input id="qTitle" placeholder="اسم المسابقة">
+<label>الوقت بالدقائق</label><input id="qTime" type="number" placeholder="الوقت بالدقائق">
+<label>الصفوف والشعب</label>
+<textarea id="qClasses" placeholder="كل صف وشعبة بسطر. مثال:&#10;الخامس / 1&#10;الخامس / 2&#10;السادس / 1"></textarea>
 <label>فقرة القراءة</label>
 <textarea id="qPassage" rows="12" placeholder="الصقي هنا فقرة القراءة"></textarea>
 <button onclick="saveSettings()">حفظ إعدادات هذه المسابقة</button>
@@ -134,7 +143,7 @@ footer span{color:#e9d5ff}
 <label>اختر الطالب</label><select id="resStudent" onchange="renderStudentAnswers()"></select>
 <div id="studentAnswers"></div></div>
 
-<button class="gray" onclick="location.reload()">تسجيل الخروج</button>
+<button class="gray" onclick="location.reload()">تسجيل الخروج ⎋</button>
 </section>
 
 <section id="quiz" class="hidden">
@@ -166,13 +175,9 @@ footer span{color:#e9d5ff}
 إعداد الأستاذة هناء اليعقوبية</footer>
 
 <script>
-let comps=JSON.parse(localStorage.getItem('comps')||'null');
+let comps=JSON.parse(localStorage.getItem('comps')||'[]');
 let attempts=JSON.parse(localStorage.getItem('attempts2')||'[]');
 let activeId=localStorage.getItem('activeId')||'';
-if(!comps){let old=JSON.parse(localStorage.getItem('quiz')||'null');
-comps=old&&old.title?[{id:'c'+Date.now(),title:old.title,time:old.time||20,
-classes:old.classes||[],passage:old.passage||'',questions:old.questions||[]}]:[];
-if(comps.length)activeId=comps[0].id}
 let student={},seconds=0,timerInt,cur=0,myAnswers=[];
 const $=id=>document.getElementById(id);
 function activeComp(){return comps.find(c=>c.id===activeId)||comps[comps.length-1]}
@@ -180,26 +185,43 @@ function editComp(){return comps.find(c=>c.id===$('compSelect').value)}
 function save(){localStorage.setItem('comps',JSON.stringify(comps));
 localStorage.setItem('attempts2',JSON.stringify(attempts));
 localStorage.setItem('activeId',activeId);renderClasses()}
-function renderClasses(){let c=activeComp();
-$('sClass').innerHTML=c&&c.classes.length?c.classes.map(x=>`<option>${x}</option>`).join(''):'<option>اختر الصف</option>'}
+function allClasses(){let s=[];
+comps.forEach(c=>(c.classes||[]).forEach(x=>{if(x&&!s.includes(x))s.push(x)}));
+return s.length?s:['الخامس / 1','الخامس / 2','السادس / 1','السادس / 2']}
+function renderClasses(){let old=$('sClass').value;
+$('sClass').innerHTML='<option value="">اختر الصف والشعبة</option>'+
+allClasses().map(x=>`<option>${x}</option>`).join('');
+if(old)$('sClass').value=old}
 function finalScore(a){return a.answers.reduce((s,x)=>s+(x.mark||0),0)}
-function myAttempts(){return attempts.filter(a=>a.name===student.name&&a.cls===student.cls)}
+function normName(s){return (s||'').trim().replace(/\s+/g,' ')}
+function myAttempts(){return attempts.map((a,i)=>({...a,i}))
+.filter(a=>normName(a.name)===normName(student.name)&&a.cls===student.cls)}
 function myPoints(){return myAttempts().reduce((s,a)=>s+finalScore(a)*10,0)}
 save();
 
-function enterStudent(){let name=$('sName').value.trim(),cls=$('sClass').value;
-if(!name)return alert('اكتب اسمك');student={name,cls};
+function enterStudent(){let name=normName($('sName').value),cls=$('sClass').value;
+if(!name)return alert('اكتب اسمك');
+if(!cls)return alert('اختر الصف والشعبة');
+student={name,cls};
 $('home').classList.add('hidden');$('studentPage').classList.remove('hidden');
 renderStudentPage();window.scrollTo(0,0)}
 function phrase(pct){if(pct>=90)return '🌟 مذهل يا بطل! أنت نجم قم للعلا، واصل التألق!';
 if(pct>=75)return '🎉 أحسنت! أداء رائع، قربت من القمة، واصل!';
 if(pct>=50)return '👏 جيد جداً! خطوة بخطوة بتوصل للعلا، لا توقف!';
 return '💪 لا تستسلم يا بطل! كل محاولة تقربك من النجاح!'}
+function answersHTML(a){return a.answers.map((x,qi)=>{
+let status=x.type==='essay'?(x.mark===null?'⏳ بانتظار تصحيح الأستاذة':'تم التصحيح ✅')
+:(x.mark>0?'✅ صحيحة':'❌ خاطئة');
+let cls=x.type==='essay'?'':(x.mark>0?'ok':'bad');
+return `<div class="ansItem ${cls}"><b>السؤال ${qi+1}:</b> ${x.text}<br>
+إجابتي: <b>${x.ans||'بدون إجابة'}</b>
+${x.answer?`<br>الإجابة الصحيحة: <b>${x.answer}</b>`:''}
+<br>${status} &nbsp;|&nbsp; الدرجة: ${x.mark??0} من ${x.points}</div>`}).join('')}
 function renderStudentPage(){let c=activeComp();
 $('pName').textContent=student.name;$('pClass').textContent=student.cls;
 $('pPoints').textContent=myPoints();
 $('curQuiz').textContent=c?c.title+' - '+c.questions.length+' سؤال - '+c.time+' دقيقة':'لا توجد مسابقة حالياً';
-let a=c?attempts.find(x=>x.compId===c.id&&x.name===student.name&&x.cls===student.cls):null;
+let a=c?attempts.find(x=>x.compId===c.id&&normName(x.name)===student.name&&x.cls===student.cls):null;
 $('startBtn').classList.toggle('hidden',!!a||!c||!c.questions.length);
 $('alreadyBox').classList.toggle('hidden',!a);
 if(a)$('alreadyBox').innerHTML='✅ شاركت في هذه المسابقة<br>درجتك الحالية: '+finalScore(a)+' من '+a.total+
@@ -207,31 +229,49 @@ if(a)$('alreadyBox').innerHTML='✅ شاركت في هذه المسابقة<br>�
 let mine=myAttempts().slice().reverse();
 $('pPath').innerHTML=mine.length?mine.map(x=>{let s=finalScore(x);
 return `<div class="pathItem">🏆 <b>${x.title}</b><br>الدرجة: ${s} من ${x.total} &nbsp;|&nbsp; +${s*10} نقطة ⭐<br><small>${x.date}</small><br>${phrase(x.total?s/x.total*100:0)}</div>`}).join('')
-:'<p>لسا ما خلصت أي مسابقة، ابدأ أول مسابقة وبيظهر مسارك هنا 🌟</p>'}
+:'<p>لسا ما عندك إنجازات سابقة بهذا الاسم والصف والشعبة. تأكد إنك كاتب اسمك وصفك نفس كل مرة 🌟</p>';
+$('myCompSelect').innerHTML=mine.length?mine.map(x=>
+`<option value="${x.i}">${x.title} - درجتي: ${finalScore(x)} من ${x.total}</option>`).join('')
+:'<option value="">لا توجد مسابقات سابقة</option>';
+renderMyReview()}
+function renderMyReview(){let i=$('myCompSelect').value;
+if(i===''||i===null){$('myReview').innerHTML='';return}
+let a=attempts[+i];if(!a)return;
+$('myReview').innerHTML=`<div class="doneBox">🏆 ${a.title}<br>
+درجتي: ${finalScore(a)} من ${a.total} &nbsp;|&nbsp; نقاطي منها: ${finalScore(a)*10} ⭐<br>
+<small>${a.date}</small></div>`+answersHTML(a)}
 
 function login(){if($('u').value.trim()==='Hana'&&$('p').value==='Hana_27790'){
 $('home').classList.add('hidden');$('teacher').classList.remove('hidden');
 renderCompLists();selectComp();
 }else alert('اسم المستخدم أو كلمة المرور غير صحيحة')}
-function renderCompLists(){let opts=comps.map(c=>`<option value="${c.id}">${c.title||'مسابقة بدون عنوان'} (${c.questions.length} سؤال)</option>`).join('');
+function renderCompLists(){let opts=comps.map(c=>`<option value="${c.id}">${c.title} (${c.questions.length} سؤال)</option>`).join('');
 $('compSelect').innerHTML=opts;$('resComp').innerHTML=opts;
 if(activeId)$('compSelect').value=activeId;
 renderStudentList()}
 function selectComp(){let c=editComp();if(!c)return;
 $('qTitle').value=c.title;$('qTime').value=c.time;
-$('qClasses').value=c.classes.join('\n');$('qPassage').value=c.passage||'';
+$('qClasses').value=(c.classes||[]).join('\n');$('qPassage').value=c.passage||'';
 $('activeNote').textContent=c.id===activeId?'⭐ هذه هي المسابقة الحالية للطلاب':'هذه المسابقة ليست الحالية للطلاب';
 renderQuestions()}
-function newComp(){let c={id:'c'+Date.now(),title:'مسابقة جديدة',time:20,classes:[],passage:'',questions:[]};
-comps.push(c);activeId=c.id;save();renderCompLists();$('compSelect').value=c.id;selectComp();
-alert('تم إنشاء مسابقة جديدة فاضية، اكتبي عنوانها وفقرتها وأسئلتها')}
+function newComp(){let name=$('newCompName').value.trim();
+if(!name)return alert('اكتبي اسم المسابقة الجديدة أولاً');
+let old=activeComp();
+let c={id:'c'+Date.now(),title:name,time:20,
+classes:old?[...(old.classes||[])]:[],passage:'',questions:[]};
+comps.push(c);activeId=c.id;$('newCompName').value='';
+save();renderCompLists();$('compSelect').value=c.id;selectComp();
+alert('تم إنشاء مسابقة: '+name+' وهي الحالية للطلاب، أضيفي فقرتها وأسئلتها')}
 function makeActive(){let c=editComp();if(!c)return;activeId=c.id;save();selectComp();
-alert('صارت هذه المسابقة هي الحالية للطلاب')}
+alert('صارت مسابقة '+c.title+' هي الحالية للطلاب')}
 function saveSettings(){let c=editComp();if(!c)return alert('أنشئي مسابقة أولاً');
-c.title=$('qTitle').value;c.time=+$('qTime').value||20;
+if(!$('qTitle').value.trim())return alert('اكتبي اسم المسابقة');
+c.title=$('qTitle').value.trim();c.time=+$('qTime').value||20;
 c.classes=$('qClasses').value.split('\n').map(x=>x.trim()).filter(Boolean);
-c.passage=$('qPassage').value.trim();save();renderCompLists();$('compSelect').value=c.id;selectComp();
-alert('تم حفظ إعدادات هذه المسابقة')}
+c.passage=$('qPassage').value.trim();
+attempts.forEach(a=>{if(a.compId===c.id)a.title=c.title});
+save();renderCompLists();$('compSelect').value=c.id;selectComp();
+alert('تم حفظ إعدادات مسابقة '+c.title)}
 function deleteComp(){let c=editComp();if(!c||!confirm('حذف مسابقة: '+c.title+' ؟'))return;
 comps=comps.filter(x=>x.id!==c.id);
 if(activeId===c.id)activeId=comps.length?comps[comps.length-1].id:'';
@@ -248,7 +288,7 @@ q.answer=q.options[+$('correctOpt').value]}
 if(t==='tf')q.answer=$('correctTf').value;
 if(t==='fill')q.answers=$('answers').value.split('\n').map(x=>x.trim()).filter(Boolean);
 c.questions.push(q);save();renderCompLists();$('compSelect').value=c.id;renderQuestions();
-$('qText').value='';alert('تمت إضافة السؤال لهذه المسابقة')}
+$('qText').value='';alert('تمت إضافة السؤال لمسابقة '+c.title)}
 function renderQuestions(){let c=editComp();if(!c){$('qList').innerHTML='';return}
 $('qList').innerHTML=c.questions.map((q,i)=>
 `<p>${i+1}. ${q.text} (${q.points} درجة)<button class="red" onclick="delQ(${i})">حذف</button></p>`).join('')||'<p>لا توجد أسئلة في هذه المسابقة بعد</p>'}
@@ -260,22 +300,28 @@ $('resStudent').innerHTML=list.length?list.map(a=>
 `<option value="${a.i}">${a.name} - ${a.cls} - الدرجة: ${finalScore(a)} من ${a.total}</option>`).join('')
 :'<option value="">لا يوجد طلاب شاركوا بعد</option>';
 renderStudentAnswers()}
+function toggleAnswersView(btn){let w=$('answersWrap');
+let hide=!w.classList.contains('hidden');
+w.classList.toggle('hidden',hide);
+btn.textContent=hide?'🔽 إظهار الإجابات':'🔼 إخفاء الإجابات'}
 function renderStudentAnswers(){let i=$('resStudent').value;
 if(i===''||i===null){$('studentAnswers').innerHTML='';return}
 let a=attempts[+i];if(!a)return;
 $('studentAnswers').innerHTML=`<div class="doneBox">👩‍🎓 ${a.name} - ${a.cls}<br>
-الدرجة: ${finalScore(a)} من ${a.total} &nbsp;|&nbsp; النقاط: ${finalScore(a)*10} ⭐</div>`+
+الدرجة: ${finalScore(a)} من ${a.total} &nbsp;|&nbsp; النقاط: ${finalScore(a)*10} ⭐</div>
+<button class="dark" onclick="toggleAnswersView(this)">🔼 إخفاء الإجابات</button>
+<div id="answersWrap">`+
 a.answers.map((x,qi)=>{
 let status=x.type==='essay'?(x.mark===null?'⏳ بانتظار التصحيح':'تم التصحيح ✅')
 :(x.mark>0?'✅ صحيحة':'❌ خاطئة');
 let cls=x.type==='essay'?'':(x.mark>0?'ok':'bad');
-let correct=x.answer?`<br>الإجابة الصحيحة: <b>${x.answer}</b>`:'';
 let grade=x.type==='essay'?`<label>درجة المقالي من ${x.points}</label>
 <input type="number" id="essayMark" value="${x.mark??''}">
 <button onclick="gradeEssay(${i},${qi})">حفظ درجة المقالي</button>`
 :`<br>الدرجة: ${x.mark||0} من ${x.points}`;
 return `<div class="ansItem ${cls}"><b>السؤال ${qi+1}:</b> ${x.text}<br>
-إجابة الطالب: <b>${x.ans||'بدون إجابة'}</b>${correct}<br>${status}${grade}</div>`}).join('')}
+إجابة الطالب: <b>${x.ans||'بدون إجابة'}</b>
+${x.answer?`<br>الإجابة الصحيحة: <b>${x.answer}</b>`:''}<br>${status}${grade}</div>`}).join('')+'</div>'}
 function gradeEssay(ai,qi){let v=+$('essayMark').value||0;
 let max=attempts[ai].answers[qi].points;
 if(v<0||v>max)return alert('الدرجة لازم تكون بين 0 و '+max);
@@ -284,7 +330,7 @@ $('resStudent').value=ai;renderStudentAnswers();
 alert('تم حفظ الدرجة، وبتتحدث عند الطالب في صفحته ومساره ونقاطه')}
 
 function startQuiz(){let c=activeComp();
-if(attempts.some(a=>a.compId===c.id&&a.name===student.name&&a.cls===student.cls))
+if(attempts.some(a=>a.compId===c.id&&normName(a.name)===student.name&&a.cls===student.cls))
 return alert('شاركت في هذه المسابقة من قبل، لك محاولة واحدة فقط');
 cur=0;myAnswers=Array(c.questions.length).fill('');
 $('studentPage').classList.add('hidden');$('quiz').classList.remove('hidden');
